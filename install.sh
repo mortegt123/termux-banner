@@ -1,31 +1,42 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-# 1. Instalación obligatoria de paquetes base
-echo -e "\033[1;36m[+] Instalando paquetes necesarios...\033[0m"
+# 1. Actualización e instalación de paquetes requeridos (incluyendo Ruby)
+echo -e "\033[1;36m[+] Actualizando e instalando paquetes base...\033[0m"
 pkg update -y
-pkg install -y figlet ncurses-utils lolcat wget
+pkg install -y figlet ncurses-utils ruby wget
 
-# 2. Copiar la fuente ANSI Shadow en todos los directorios compatibles
+# 2. Instalación de lolcat vía Ruby Gems
+echo -e "\033[1;36m[+] Instalando lolcat mediante gem...\033[0m"
+gem install lolcat
+
+# 3. Descarga y configuración de la fuente ANSI Shadow
 FIGLET_SYS_DIR="/data/data/com.termux/files/usr/share/figlet"
 FIGLET_USER_DIR="$HOME/.figlet"
 
 mkdir -p "$FIGLET_SYS_DIR" "$FIGLET_USER_DIR"
 
-echo -e "\033[1;36m[+] Descargando y configurando fuentes...\033[0m"
-wget -q -O "$FIGLET_USER_DIR/ansi-shadow.flf" "https://raw.githubusercontent.com/xero/figlet-fonts/master/ANSI%20Shadow.flf"
+echo -e "\033[1;36m[+] Configurando fuente ANSI Shadow...\033[0m"
+wget -q -O "$FIGLET_USER_DIR/ansi-shadow.flf" "https://raw.githubusercontent.com/cmatsuoka/figlet/master/fonts/ANSI%20Shadow.flf"
+
+if [ ! -s "$FIGLET_USER_DIR/ansi-shadow.flf" ]; then
+    wget -q -O "$FIGLET_USER_DIR/ansi-shadow.flf" "https://raw.githubusercontent.com/xero/figlet-fonts/master/ANSI%20Shadow.flf"
+fi
+
 cp "$FIGLET_USER_DIR/ansi-shadow.flf" "$FIGLET_SYS_DIR/ANSI_Shadow.flf"
 cp "$FIGLET_USER_DIR/ansi-shadow.flf" "$FIGLET_SYS_DIR/ansi-shadow.flf"
 
-# 3. Guardar el script del banner en ~/.banner.sh
+# 4. Guardar el script del banner en ~/.banner.sh
 cat << 'BANNER_EOF' > "$HOME/.banner.sh"
-# Auto-instalación de seguridad si faltan herramientas
+# Auto-instalación de seguridad si falta algún binario
 if ! command -v tput &> /dev/null || ! command -v figlet &> /dev/null || ! command -v lolcat &> /dev/null; then
-    pkg install -y ncurses-utils figlet lolcat wget > /dev/null 2>&1
+    pkg update > /dev/null 2>&1
+    pkg install -y ncurses-utils figlet ruby wget > /dev/null 2>&1
+    gem install lolcat > /dev/null 2>&1
 fi
 
 clear
 
-# 1. Obtener dimensiones y datos de almacenamiento
+# 1. Dimensiones y almacenamiento
 COLS=$(tput cols 2>/dev/null || echo 80)
 DISK_USAGE=$(df -h /data | awk 'NR==2 {print $5}')
 DISK_USED=$(df -h /data | awk 'NR==2 {print $3}')
@@ -53,10 +64,8 @@ FONT_PATH="$HOME/.figlet/ansi-shadow.flf"
 
 if [ -f "$FONT_PATH" ]; then
     figlet -w 200 -f "$FONT_PATH" "MORTE CHAPIN" > "$TMP_BANNER"
-elif [ -f "/data/data/com.termux/files/usr/share/figlet/ANSI_Shadow.flf" ]; then
-    figlet -w 200 -f ANSI_Shadow "MORTE CHAPIN" > "$TMP_BANNER"
 else
-    figlet -w 200 "MORTE CHAPIN" > "$TMP_BANNER"
+    figlet -w 200 -f ANSI_Shadow "MORTE CHAPIN" > "$TMP_BANNER"
 fi
 
 INNER_WIDTH=$(( COLS - 4 ))
@@ -117,10 +126,10 @@ BANNER_EOF
 
 chmod +x "$HOME/.banner.sh"
 
-# 4. Configurar autoejecución en ~/.bashrc
+# 5. Enlace en ~/.bashrc
 if ! grep -q "source ~/.banner.sh" "$HOME/.bashrc" 2>/devnull; then
     echo "" >> "$HOME/.bashrc"
     echo "source ~/.banner.sh" >> "$HOME/.bashrc"
 fi
 
-echo -e "\033[1;32m[✓] Banner instalado sin errores.\033[0m"
+echo -e "\033[1;32m[✓] Banner instalado exitosamente.\033[0m"
