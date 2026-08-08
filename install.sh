@@ -1,7 +1,9 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-echo -e "\033[1;36m[+] Instalando dependencias necesarias...\033[0m"
-pkg update -y && pkg install -y figlet lolcat ncurses-utils wget
+# Actualizar e instalar dependencias obligatorias al inicio
+echo -e "\033[1;36m[+] Instalando paquetes base (figlet, ncurses-utils, lolcat, wget)...\033[0m"
+pkg update -y
+pkg install -y figlet ncurses-utils lolcat wget
 
 # Crear directorio de fuentes e instalar ANSI Shadow si no existe
 mkdir -p "$HOME/.figlet"
@@ -110,4 +112,4 @@ if ! grep -q "source ~/.banner.sh" "$HOME/.bashrc" 2>/devnull; then
     echo "source ~/.banner.sh" >> "$HOME/.bashrc"
 fi
 
-echo -e "\033[1;32m[✓] Banner instalado con éxito. Reinicia Termux para ver los cambios.\033[0m"
+echo -e "\033[1;32m[✓] Banner instalado e integrado correctamente.\033[0m"
