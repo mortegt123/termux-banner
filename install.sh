@@ -1,18 +1,20 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-# Actualizar e instalar dependencias obligatorias al inicio
-echo -e "\033[1;36m[+] Instalando paquetes base (figlet, ncurses-utils, lolcat, wget)...\033[0m"
+echo -e "\033[1;36m[+] Instalando dependencias base...\033[0m"
 pkg update -y
 pkg install -y figlet ncurses-utils lolcat wget
 
-# Crear directorio de fuentes e instalar ANSI Shadow si no existe
-mkdir -p "$HOME/.figlet"
-if [ ! -f "$HOME/.figlet/ansi-shadow.flf" ]; then
-    echo -e "\033[1;36m[+] Descargando fuente ANSI Shadow...\033[0m"
-    wget -q -O "$HOME/.figlet/ansi-shadow.flf" "https://raw.githubusercontent.com/xero/figlet-fonts/master/ANSI%20Shadow.flf"
-fi
+# 1. Instalar la fuente ANSI Shadow en la ruta del sistema y en ~/.figlet
+FIGLET_SYS_DIR="/data/data/com.termux/files/usr/share/figlet"
+FIGLET_USER_DIR="$HOME/.figlet"
 
-# Guardar el script del banner en la raíz del usuario
+mkdir -p "$FIGLET_SYS_DIR" "$FIGLET_USER_DIR"
+
+echo -e "\033[1;36m[+] Descargando fuente ANSI Shadow...\033[0m"
+wget -q -O "$FIGLET_SYS_DIR/ANSI_Shadow.flf" "https://raw.githubusercontent.com/xero/figlet-fonts/master/ANSI%20Shadow.flf"
+cp "$FIGLET_SYS_DIR/ANSI_Shadow.flf" "$FIGLET_USER_DIR/ansi-shadow.flf"
+
+# 2. Guardar el script del banner en la raíz del usuario
 cat << 'BANNER_EOF' > "$HOME/.banner.sh"
 clear
 
@@ -106,10 +108,10 @@ BANNER_EOF
 
 chmod +x "$HOME/.banner.sh"
 
-# Enlazar en ~/.bashrc
+# 3. Enlazar en ~/.bashrc
 if ! grep -q "source ~/.banner.sh" "$HOME/.bashrc" 2>/devnull; then
     echo "" >> "$HOME/.bashrc"
     echo "source ~/.banner.sh" >> "$HOME/.bashrc"
 fi
 
-echo -e "\033[1;32m[✓] Banner instalado e integrado correctamente.\033[0m"
+echo -e "\033[1;32m[✓] Instalación completa sin errores. Ejecuta 'source ~/.bashrc' o reinicia Termux.\033[0m"
