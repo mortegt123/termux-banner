@@ -1,32 +1,26 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-# 1. Asegurar dependencias en la instalación inicial
-echo -e "\033[1;36m[+] Verificando e instalando dependencias base...\033[0m"
+# 1. Instalación obligatoria de paquetes base
+echo -e "\033[1;36m[+] Instalando paquetes necesarios...\033[0m"
 pkg update -y
 pkg install -y figlet ncurses-utils lolcat wget
 
-# 2. Instalar la fuente ANSI Shadow
+# 2. Copiar la fuente ANSI Shadow en todos los directorios compatibles
 FIGLET_SYS_DIR="/data/data/com.termux/files/usr/share/figlet"
 FIGLET_USER_DIR="$HOME/.figlet"
 
 mkdir -p "$FIGLET_SYS_DIR" "$FIGLET_USER_DIR"
 
-echo -e "\033[1;36m[+] Configurando fuente ANSI Shadow...\033[0m"
-wget -q -O "$FIGLET_SYS_DIR/ANSI_Shadow.flf" "https://raw.githubusercontent.com/xero/figlet-fonts/master/ANSI%20Shadow.flf"
-cp "$FIGLET_SYS_DIR/ANSI_Shadow.flf" "$FIGLET_USER_DIR/ansi-shadow.flf"
+echo -e "\033[1;36m[+] Descargando y configurando fuentes...\033[0m"
+wget -q -O "$FIGLET_USER_DIR/ansi-shadow.flf" "https://raw.githubusercontent.com/xero/figlet-fonts/master/ANSI%20Shadow.flf"
+cp "$FIGLET_USER_DIR/ansi-shadow.flf" "$FIGLET_SYS_DIR/ANSI_Shadow.flf"
+cp "$FIGLET_USER_DIR/ansi-shadow.flf" "$FIGLET_SYS_DIR/ansi-shadow.flf"
 
-# 3. Guardar el script del banner con auto-verificación integrada
+# 3. Guardar el script del banner en ~/.banner.sh
 cat << 'BANNER_EOF' > "$HOME/.banner.sh"
-# Auto-instalación silenciosa si falta algún paquete al iniciar la terminal
-if ! command -v tput &> /dev/null || ! command -v figlet &> /dev/null || ! command -v lolcat &> /dev/null || ! command -v wget &> /dev/null; then
-    echo -e "\033[1;33m[!] Instalando paquetes requeridos por primera vez...\033[0m"
+# Auto-instalación de seguridad si faltan herramientas
+if ! command -v tput &> /dev/null || ! command -v figlet &> /dev/null || ! command -v lolcat &> /dev/null; then
     pkg install -y ncurses-utils figlet lolcat wget > /dev/null 2>&1
-fi
-
-# Auto-descarga de fuente si no existe
-if [ ! -f "$HOME/.figlet/ansi-shadow.flf" ]; then
-    mkdir -p "$HOME/.figlet"
-    wget -q -O "$HOME/.figlet/ansi-shadow.flf" "https://raw.githubusercontent.com/xero/figlet-fonts/master/ANSI%20Shadow.flf"
 fi
 
 clear
@@ -59,8 +53,10 @@ FONT_PATH="$HOME/.figlet/ansi-shadow.flf"
 
 if [ -f "$FONT_PATH" ]; then
     figlet -w 200 -f "$FONT_PATH" "MORTE CHAPIN" > "$TMP_BANNER"
-else
+elif [ -f "/data/data/com.termux/files/usr/share/figlet/ANSI_Shadow.flf" ]; then
     figlet -w 200 -f ANSI_Shadow "MORTE CHAPIN" > "$TMP_BANNER"
+else
+    figlet -w 200 "MORTE CHAPIN" > "$TMP_BANNER"
 fi
 
 INNER_WIDTH=$(( COLS - 4 ))
@@ -121,10 +117,10 @@ BANNER_EOF
 
 chmod +x "$HOME/.banner.sh"
 
-# 4. Enlazar en ~/.bashrc
+# 4. Configurar autoejecución en ~/.bashrc
 if ! grep -q "source ~/.banner.sh" "$HOME/.bashrc" 2>/devnull; then
     echo "" >> "$HOME/.bashrc"
     echo "source ~/.banner.sh" >> "$HOME/.bashrc"
 fi
 
-echo -e "\033[1;32m[✓] Instalación completada con éxito.\033[0m"
+echo -e "\033[1;32m[✓] Banner instalado sin errores.\033[0m"
