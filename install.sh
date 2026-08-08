@@ -1,25 +1,38 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-echo -e "\033[1;36m[+] Instalando dependencias base...\033[0m"
+# 1. Asegurar dependencias en la instalación inicial
+echo -e "\033[1;36m[+] Verificando e instalando dependencias base...\033[0m"
 pkg update -y
 pkg install -y figlet ncurses-utils lolcat wget
 
-# 1. Instalar la fuente ANSI Shadow en la ruta del sistema y en ~/.figlet
+# 2. Instalar la fuente ANSI Shadow
 FIGLET_SYS_DIR="/data/data/com.termux/files/usr/share/figlet"
 FIGLET_USER_DIR="$HOME/.figlet"
 
 mkdir -p "$FIGLET_SYS_DIR" "$FIGLET_USER_DIR"
 
-echo -e "\033[1;36m[+] Descargando fuente ANSI Shadow...\033[0m"
+echo -e "\033[1;36m[+] Configurando fuente ANSI Shadow...\033[0m"
 wget -q -O "$FIGLET_SYS_DIR/ANSI_Shadow.flf" "https://raw.githubusercontent.com/xero/figlet-fonts/master/ANSI%20Shadow.flf"
 cp "$FIGLET_SYS_DIR/ANSI_Shadow.flf" "$FIGLET_USER_DIR/ansi-shadow.flf"
 
-# 2. Guardar el script del banner en la raíz del usuario
+# 3. Guardar el script del banner con auto-verificación integrada
 cat << 'BANNER_EOF' > "$HOME/.banner.sh"
+# Auto-instalación silenciosa si falta algún paquete al iniciar la terminal
+if ! command -v tput &> /dev/null || ! command -v figlet &> /dev/null || ! command -v lolcat &> /dev/null || ! command -v wget &> /dev/null; then
+    echo -e "\033[1;33m[!] Instalando paquetes requeridos por primera vez...\033[0m"
+    pkg install -y ncurses-utils figlet lolcat wget > /dev/null 2>&1
+fi
+
+# Auto-descarga de fuente si no existe
+if [ ! -f "$HOME/.figlet/ansi-shadow.flf" ]; then
+    mkdir -p "$HOME/.figlet"
+    wget -q -O "$HOME/.figlet/ansi-shadow.flf" "https://raw.githubusercontent.com/xero/figlet-fonts/master/ANSI%20Shadow.flf"
+fi
+
 clear
 
 # 1. Obtener dimensiones y datos de almacenamiento
-COLS=$(tput cols)
+COLS=$(tput cols 2>/dev/null || echo 80)
 DISK_USAGE=$(df -h /data | awk 'NR==2 {print $5}')
 DISK_USED=$(df -h /data | awk 'NR==2 {print $3}')
 DISK_TOTAL=$(df -h /data | awk 'NR==2 {print $2}')
@@ -33,7 +46,7 @@ SPACES_DISK=$(printf '%*s' "$PAD_DISK" "")
 
 echo -e "${SPACES_DISK}\033[1;32m${DISK_TEXT}\033[0m"
 
-# 3. Borde Superior Limpio
+# 3. Borde Superior
 TOP_DASHES_LEN=$(( COLS - 2 ))
 [ $TOP_DASHES_LEN -lt 0 ] && TOP_DASHES_LEN=0
 TOP_DASHES=$(printf '─%.0s' $(seq 1 $TOP_DASHES_LEN))
@@ -78,7 +91,7 @@ done <<< "$COLOR_BLOCK"
 
 rm -f "$TMP_BANNER" "$TMP_CENTERED"
 
-# 5. Borde Inferior Limpio
+# 5. Borde Inferior
 BOT_DASHES_LEN=$(( COLS - 2 ))
 [ $BOT_DASHES_LEN -lt 0 ] && BOT_DASHES_LEN=0
 BOT_DASHES=$(printf '─%.0s' $(seq 1 $BOT_DASHES_LEN))
@@ -108,10 +121,10 @@ BANNER_EOF
 
 chmod +x "$HOME/.banner.sh"
 
-# 3. Enlazar en ~/.bashrc
+# 4. Enlazar en ~/.bashrc
 if ! grep -q "source ~/.banner.sh" "$HOME/.bashrc" 2>/devnull; then
     echo "" >> "$HOME/.bashrc"
     echo "source ~/.banner.sh" >> "$HOME/.bashrc"
 fi
 
-echo -e "\033[1;32m[✓] Instalación completa sin errores. Ejecuta 'source ~/.bashrc' o reinicia Termux.\033[0m"
+echo -e "\033[1;32m[✓] Instalación completada con éxito.\033[0m"
